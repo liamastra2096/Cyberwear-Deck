@@ -1,0 +1,10 @@
+const C='cyberware-v11',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','assets/frame.png','sounds/berserk_equip.mp3','sounds/berserk_start.mp3','sounds/blade.mp3','sounds/body_select.mp3','sounds/cool.mp3','sounds/damage.mp3','sounds/gun_fire.mp3','sounds/gun_reload.mp3','sounds/gun_empty.mp3','sounds/throw.mp3','sounds/message.mp3','sounds/call_end.mp3','sounds/ringtone.mp3','sounds/ringback.mp3','peerjs.min.js','sounds/heal.mp3','sounds/drone.mp3','sounds/equip.mp3','sounds/flatline.mp3','sounds/glitch.mp3','sounds/glitch_heavy.mp3','sounds/heartbeat.mp3','sounds/mode_switch.mp3','sounds/rewind.mp3','sounds/sandevistan.mp3','sounds/slot_add.mp3','sounds/slot_open.mp3','sounds/slot_remove.mp3','sounds/sound_on.mp3','sounds/stage_up.mp3','sounds/unequip.mp3','sounds/use_implant.mp3','sounds/warning_beep.mp3'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+async function part(req,res){const m=/bytes=(\d+)-(\d*)/.exec(req.headers.get('range')||'');if(!m)return res;const b=await res.blob(),s=+m[1],e=m[2]?Math.min(+m[2],b.size-1):b.size-1;return new Response(b.slice(s,e+1),{status:206,statusText:'Partial Content',headers:{'Content-Type':res.headers.get('Content-Type')||'audio/mpeg','Content-Range':'bytes '+s+'-'+e+'/'+b.size,'Content-Length':String(e-s+1)}})}
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;
+e.respondWith((async()=>{const c=await caches.open(C),r=await c.match(q.url);
+const up=fetch(q.url).then(n=>{if(n&&n.status===200)c.put(q.url,n.clone());return n}).catch(()=>null);
+if(r){e.waitUntil(up);return q.headers.has('range')?part(q,r):r}
+const n=await up;if(n)return q.headers.has('range')?part(q,n):n;
+return q.mode==='navigate'?(await c.match('index.html')):Response.error()})())});
